@@ -1,0 +1,47 @@
+@font-face{font-family:Hanken;src:url(font.woff2) format("woff2");font-weight:100 900}
+:root{
+  --bg:#f6f6f9;--surface:#fff;--surface-2:#f0f0f5;--ink:#15172b;--soft:#5d6380;--faint:#959ab3;--line:#e7e8ef;--line-2:#d6d8e3;
+  --accent:#5b47f0;--accent-ink:#fff;--accent-soft:#eeecff;--mark:#ffe45c;--bad:#d42350;--bad-soft:#fdecf0;
+  --radius:12px;--radius-lg:16px;
+  --shadow-sm:0 1px 2px rgb(21 23 43/.06);
+  --shadow:0 1px 2px rgb(21 23 43/.04),0 4px 16px -6px rgb(21 23 43/.10);
+  --shadow-lg:0 2px 6px rgb(21 23 43/.05),0 18px 40px -14px rgb(21 23 43/.28);
+  --shine:rgb(255 255 255/.55);
+  color-scheme:light dark
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0d0e15;--surface:#161722;--surface-2:#1f2130;--ink:#eceef7;--soft:#a5aac4;--faint:#6f7492;--line:#252738;--line-2:#34374c;
+  --accent:#8d7dff;--accent-ink:#0d0e15;--accent-soft:#25224b;--bad:#ff6d8d;--bad-soft:#3b1824;
+  --shadow-sm:0 1px 2px rgb(0 0 0/.3);
+  --shadow:0 1px 2px rgb(0 0 0/.3),0 6px 18px -8px rgb(0 0 0/.5);
+  --shadow-lg:0 2px 6px rgb(0 0 0/.3),0 22px 44px -14px rgb(0 0 0/.7);
+  --shine:rgb(255 255 255/.06)
+}}
+*{box-sizing:border-box}
+body{margin:0;font:400 14px/1.5 Hanken,system-ui,sans-serif;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:7px 12px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;gap:7px;font-weight:500;transition:background .15s,color .15s,box-shadow .15s,filter .15s}
+button:hover{background:var(--surface-2)}
+button.main{background:var(--accent);color:var(--accent-ink);font-weight:600;padding:9px 16px;box-shadow:var(--shadow-sm)}
+button.main:hover{background:var(--accent);filter:brightness(1.1)}
+button.line{background:var(--surface);box-shadow:inset 0 0 0 1px var(--line-2)}
+button.line:hover{background:var(--surface-2)}
+button.bad{color:var(--bad)}button.bad:hover{background:var(--bad-soft)}
+button.icon{padding:7px}
+button:disabled{opacity:.45;cursor:default}
+input[type=text],input[type=search],select{width:100%;padding:9px 12px;border:1px solid var(--line-2);border-radius:10px;background:var(--surface);transition:border-color .15s,box-shadow .15s}
+select{appearance:none;padding-right:34px;cursor:pointer;background:var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a8fa8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 10px center/16px}
+input[type=text]:focus,input[type=search]:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+input[type=search]::-webkit-search-cancel-button{appearance:none}
+input[type=checkbox]{appearance:none;width:18px;height:18px;margin:0;border:1.5px solid var(--line-2);border-radius:6px;background:var(--surface);cursor:pointer;display:grid;place-items:center;transition:background .12s,border-color .12s}
+input[type=checkbox]:checked{background:var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") no-repeat center/12px;border-color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+label{display:block;font-weight:600;font-size:13px;margin:0 0 14px}
+label>input,label>select{margin-top:6px;font-weight:400;font-size:14px}
+.hint{color:var(--soft);font-weight:400}
+.i{display:inline-flex;width:18px;height:18px;flex:none}
+.i svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+kbd{font:600 11px/1 Hanken,system-ui;padding:4px 6px;border-radius:6px;border:1px solid var(--line-2);border-bottom-width:2px;color:var(--faint);background:var(--surface)}
+[hidden]{display:none!important}
+@keyframes rise{from{opacity:0;transform:translate(var(--tx,0),10px)}to{opacity:1;transform:translate(var(--tx,0),0)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

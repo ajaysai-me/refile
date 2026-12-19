@@ -1,0 +1,38 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Refile</title>
+<link rel="icon" href="icon48.png"><link rel="stylesheet" href="base.css"><link rel="stylesheet" href="manager.css">
+<body>
+<nav id="rail" aria-label="Views and folders">
+  <div class="brand"><img src="icon48.png" alt=""><span>Refile</span></div>
+  <div id="views"></div>
+  <div class="railhead"><h2>Folders</h2><button id="newFolder" class="icon" aria-label="New folder" title="New folder"><span data-i="folderPlus"></span></button></div>
+  <div id="tree"></div>
+  <div class="railfoot">
+    <button id="import"><span data-i="upload"></span>Import bookmarks</button>
+    <button id="backup"><span data-i="download"></span>Back up</button>
+    <input type="file" id="file" accept=".html,.htm" hidden>
+  </div>
+</nav>
+<main>
+  <header id="top">
+    <div class="search"><span data-i="search"></span><input type="search" id="q" aria-label="Search bookmarks" placeholder="Search names, sites or #tags" autocomplete="off"><kbd id="qkey">/</kbd><button id="qclear" class="icon" aria-label="Clear search" hidden><span data-i="x"></span></button></div>
+    <label class="sortby"><span class="i-wrap"><span data-i="sort"></span></span><select id="sort" aria-label="Sort by">
+      <option value="recent">Newest first</option><option value="oldest">Oldest first</option><option value="name">Name A–Z</option><option value="site">Site</option><option value="order">Folder order</option>
+    </select></label>
+    <div id="size" class="seg" role="group" aria-label="Card size"><button type="button" data-s="s" title="Small cards">S</button><button type="button" data-s="m" title="Medium cards">M</button><button type="button" data-s="l" title="Large cards">L</button></div>
+    <div id="layout" class="seg" role="group" aria-label="Layout"><button type="button" data-l="list" title="List" aria-label="List"><span data-i="list"></span></button><button type="button" data-l="grid" title="Grid" aria-label="Grid"><span data-i="grid"></span></button></div>
+  </header>
+  <section class="head"><div><h2 id="heading"></h2><p id="count"></p></div><div id="viewActions"></div></section>
+  <p id="explain"></p>
+  <div id="tags" aria-label="Filter by tag"></div>
+  <div id="list"></div>
+</main>
+<div id="bulk" hidden>
+  <strong id="bulkCount"></strong>
+  <select id="bulkMove" aria-label="Move to folder"></select>
+  <form id="bulkTagForm"><input type="text" id="bulkTag" aria-label="Tags to add" placeholder="Add tags"><button class="icon" aria-label="Add tags" title="Add tags"><span data-i="tag"></span></button></form>
+  <button id="bulkTrash" class="bad"><span data-i="trash"></span>Trash</button>
+  <button id="bulkClear" class="icon" aria-label="Clear selection" title="Clear selection (Esc)"><span data-i="x"></span></button>
+</div>
+<div id="toast" role="status" hidden><span></span><button>Undo</button></div>
+<dialog id="dlg"><form method="dialog"><h2></h2><div id="dlgBody"></div><div class="foot"><button type="button" class="line" id="dlgCancel">Cancel</button><button class="main" id="dlgOk" value="ok"></button></div></form></dialog>
+<script type="module" src="manager.js"></script></body></html>

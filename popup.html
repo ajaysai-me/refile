@@ -1,0 +1,13 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Save to Refile</title>
+<link rel="stylesheet" href="base.css"><link rel="stylesheet" href="popup.css">
+<body><form id="form">
+<div class="page"><div class="thumb" id="thumb"></div><div class="site"><img id="fav" alt=""><span id="host"></span></div></div>
+<p id="state" role="status" hidden></p>
+<label>Name<input type="text" id="name" required></label>
+<label>What do you like about it?<input type="text" id="note" placeholder="Sticky filter bar, clear pricing table"></label>
+<label>Tags<input type="text" id="tags" placeholder="ecommerce filters" autocomplete="off"></label>
+<div id="chips" aria-label="Your most used tags"></div>
+<label>Folder<select id="folder"></select></label>
+<button type="button" id="hint" hidden></button>
+<div class="foot"><button type="button" id="open"><span data-i="grid"></span>Organiser</button><button class="main" id="save">Save <kbd>⌘↵</kbd></button></div>
+</form><script type="module" src="popup.js"></script></body></html>
