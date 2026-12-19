@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Refile - bookmark organiser",
   "short_name": "Refile",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "description": "Save, tag, sort and clean up the bookmarks in this Chrome profile.",
   "minimum_chrome_version": "116",
   "permissions": ["bookmarks", "favicon", "activeTab", "storage", "unlimitedStorage", "nativeMessaging", "scripting"],

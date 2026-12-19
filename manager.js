@@ -301,6 +301,36 @@ $('backup').onclick = async () => {
   const html = `<!DOCTYPE NETSCAPE-Bookmark-file-1>\n<META HTTP-EQUIV="Content-Type" CONTENT="text/html; charset=UTF-8">\n<TITLE>Bookmarks</TITLE>\n<H1>Bookmarks</H1>\n<DL><p>\n${roots.map(w).join('')}</DL><p>\n`;
   const a = el('a', { href: URL.createObjectURL(new Blob([html], { type: 'text/html' })), download: `bookmarks-backup-${new Date().toISOString().slice(0, 10)}.html` }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); toast('Backup saved to your downloads');
 };
+async function mergeImport(nodes, add, skipped) {
+  // One folder per path; where Chrome has two (on this device and in your account), use the synced one.
+  const byPath = new Map();
+  for (const f of s.folders) if (!f.inTrash) { const k = f.label.toLowerCase(), o = byPath.get(k); if (!o || (f.syncing && !o.syncing)) byPath.set(k, f); }
+  const fresh = [], into = new Set(); let inNew = 0;
+  const plan = (ns, path, isNew) => { for (const n of ns) {
+    if (n.url) { if (isNew) inNew++; else into.add(path); continue; }
+    const p = path ? path + ' / ' + n.title : n.title, has = !isNew && byPath.has(p.toLowerCase());
+    if (!has && !isNew) fresh.push(p.split(' / ').slice(1).join(' / '));
+    plan(n.kids, p, !has);
+  } };
+  plan(nodes, '', false);
+  const body = [el('p', {}, `${plural(add - inNew)} go into ${plural(into.size, 'folder')} you already have.${inNew ? ` ${plural(inNew)} go into ${plural(fresh.length, 'new folder')}:` : skipped}`)];
+  if (fresh.length) body.push(el('ul', { class: 'newdirs' }, fresh.map(p => el('li', {}, p))));
+  if (inNew && skipped) body.push(el('p', { style: 'margin-top:10px' }, skipped.trim()));
+  if (!await ask(`Add ${plural(add)}?`, body, 'Add bookmarks')) return;
+  act(async () => {
+    const made = [], loose = [];
+    const put = async (ns, parentId, path, isNew) => { for (const n of ns) {
+      if (n.url) { const c = await chrome.bookmarks.create({ parentId, title: n.title, url: n.url }); if (!isNew) loose.push(c.id); continue; }
+      const p = path ? path + ' / ' + n.title : n.title, have = !isNew && byPath.get(p.toLowerCase());
+      if (have) { await put(n.kids, have.id, p, false); continue; }
+      const c = await chrome.bookmarks.create({ parentId, title: n.title });
+      if (!isNew) made.push(c.id);
+      await put(n.kids, c.id, p, true);
+    } };
+    await put(nodes, null, '', false);
+    toast(`Added ${plural(add)}`, async () => { const t = await ensureTrash(s); for (const id of [...loose, ...made]) await chrome.bookmarks.move(id, { parentId: t }); });
+  });
+}
 $('import').onclick = () => $('file').click();
 $('file').onchange = async e => {
   const file = e.target.files[0]; e.target.value = ''; if (!file) return;
@@ -312,7 +342,12 @@ $('file').onchange = async e => {
   }).filter(n => n && (n.url || n.kids.length));
   const dl = doc.querySelector('dl'), nodes = dl ? read(dl) : [];
   if (!add) return toast(skip ? 'Nothing new in that file. You already have everything in it.' : 'No bookmarks found. Choose a bookmarks file exported from Chrome.');
-  if (!await ask(`Add ${plural(add)}?`, [el('p', {}, `They go into a new folder under Other bookmarks.${skip ? ` ${skip} will be skipped because you already have them or they aren’t web links.` : ''}`)], 'Add bookmarks')) return;
+  const skipped = skip ? ` ${skip} will be skipped because you already have them or they aren’t web links.` : '';
+  // A file laid out like your own bookmarks (its top folders are Bookmarks bar, Other bookmarks…)
+  // fills the folders you already have, matched by their path, and creates only the missing ones.
+  const roots = new Set(s.folders.filter(f => f.isRoot).map(f => f.title.toLowerCase()));
+  if (nodes.every(n => n.kids && roots.has(n.title.toLowerCase()))) return mergeImport(nodes, add, skipped);
+  if (!await ask(`Add ${plural(add)}?`, [el('p', {}, `They go into a new folder under Other bookmarks.${skipped}`)], 'Add bookmarks')) return;
   act(async () => {
     const top = await chrome.bookmarks.create({ parentId: s.otherId, title: 'Added from ' + file.name.replace(/\.html?$/i, '') });
     const put = async (ns, parentId) => { for (const n of ns) { const c = await chrome.bookmarks.create({ parentId, title: n.title, url: n.url }); if (n.kids) await put(n.kids, c.id); } };

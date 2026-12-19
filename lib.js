@@ -23,13 +23,15 @@ export async function load() {
     if (n.url) { items.push({ ...n, folder: path.join(' / '), inTrash, tags: tagsOf(n.title), name: nameOf(n.title) || hostOf(n.url), host: hostOf(n.url) }); return; }
     const isRoot = depth === 0, trash = inTrash || (depth === 1 && n.title === TRASH);
     const p = [...path, n.title];
-    const f = { id: n.id, parentId: n.parentId, title: n.title, path: p, label: p.join(' / '), depth, isRoot, inTrash: trash, isTrash: depth === 1 && n.title === TRASH, count: 0 };
+    const f = { id: n.id, parentId: n.parentId, title: n.title, path: p, label: p.join(' / '), depth, isRoot, syncing: !!n.syncing, inTrash: trash, isTrash: depth === 1 && n.title === TRASH, count: 0 };
     folders.push(f);
     for (const c of n.children || []) { if (c.url) f.count++; walk(c, p, trash, depth + 1); }
   };
   roots.forEach(r => walk(r, [], false, 0));
-  const other = roots.find(r => r.folderType === 'other') || roots.find(r => r.id === '2') || roots[0];
-  const bar = roots.find(r => r.folderType === 'bookmarks-bar') || roots.find(r => r.id === '1') || roots[0];
+  // Signed in to Chrome, there are two of each root: synced to your account, and this device only. Prefer the synced one.
+  const root = type => roots.find(r => r.folderType === type && r.syncing) || roots.find(r => r.folderType === type);
+  const other = root('other') || roots.find(r => r.id === '2') || roots[0];
+  const bar = root('bookmarks-bar') || roots.find(r => r.id === '1') || roots[0];
   return { items, folders, otherId: other.id, barId: bar.id };
 }
 export const findInbox = s => s.folders.find(f => !f.inTrash && !f.isRoot && /^(\d+\s+)?inbox\b/i.test(f.title));
